@@ -1,102 +1,103 @@
-# Luxe Parfums — магазин парфюмерии (Android)
+# Luxe Parfums — Perfume Store (Android)
 
-Финальный проект по дисциплине **Mobile Development (RMPFlutter 3301)**, Университет Нархоз.
-Магазин духов на Flutter: каталог, внешний каталог по REST API, корзина на BLoC,
-**программа лояльности** (уровни, скидки, кэшбэк, промокоды) и офлайн-хранение. Все цены в тенге (₸).
+Final project for **Mobile Development (RMPFlutter 3301)**, Narxoz University.
+A Flutter perfume store with a product catalog, a live REST API catalog, a BLoC shopping cart,
+a **loyalty program** (tiers, discounts, cashback, promo codes) and offline persistence.
+All prices are in Kazakhstani tenge (₸).
 
-## Скриншоты
+## Screenshots
 
-| Каталог | Товар | Корзина | Заказы и уровень |
+| Catalog | Product | Cart | Orders & Tier |
 |---|---|---|---|
-| ![](docs/screenshots/feed.png) | ![](docs/screenshots/detail.png) | ![](docs/screenshots/cart.png) | ![](docs/screenshots/orders.png) |
+| <img src="docs/screenshots/feed.png" width="200"> | <img src="docs/screenshots/detail.png" width="200"> | <img src="docs/screenshots/cart.png" width="200"> | <img src="docs/screenshots/orders.png" width="200"> |
 
-| Explore (REST) | Ошибка + Retry | Тёмная тема | Профиль |
+| Explore (REST) | Error + Retry | Dark Theme | Profile |
 |---|---|---|---|
-| ![](docs/screenshots/explore.png) | ![](docs/screenshots/error.png) | ![](docs/screenshots/dark.png) | ![](docs/screenshots/profile.png) |
+| <img src="docs/screenshots/explore.png" width="200"> | <img src="docs/screenshots/error.png" width="200"> | <img src="docs/screenshots/dark.png" width="200"> | <img src="docs/screenshots/profile.png" width="200"> |
 
-## Особенность: программа лояльности
+## Special Feature: Loyalty Program
 
-Чем больше покупатель тратит, тем выше уровень и тем больше выгода.
+The more a customer spends, the higher their tier and the bigger the benefits.
 
-| Уровень | Покупок на сумму | Скидка | Кэшбэк |
+| Tier | Total spent | Discount | Cashback |
 |---|---|---|---|
-| Bronze | от 0 ₸ | 0% | 2% |
-| Silver | от 150 000 ₸ | 5% | 3% |
-| Gold | от 400 000 ₸ | 10% | 5% |
-| Platinum | от 800 000 ₸ | 15% | 7% |
+| Bronze | from 0 ₸ | 0% | 2% |
+| Silver | from 150 000 ₸ | 5% | 3% |
+| Gold | from 400 000 ₸ | 10% | 5% |
+| Platinum | from 800 000 ₸ | 15% | 7% |
 
-- В корзине считается: скидка уровня → промокод → списание кэшбэка → итог и будущий кэшбэк.
-- После оформления заказ попадает в историю, баланс и уровень пересчитываются.
-- Промокоды (одноразовые): `NARXOZ10` (−10%), `WELCOME5` (−5%), `LUXE15` (−15%).
-- Расчёт — чистая функция `CheckoutQuote.calculate` (`lib/models/checkout_quote.dart`), покрыта тестами.
+- Checkout order: tier discount → promo code → cashback redemption → total and cashback earned.
+- After checkout the order is added to the history, and the balance and tier are recalculated.
+- One-time promo codes: `NARXOZ10` (−10%), `WELCOME5` (−5%), `LUXE15` (−15%).
+- The calculation is a pure function `CheckoutQuote.calculate` (`lib/models/checkout_quote.dart`) covered by unit tests.
 
-## Экраны
+## Screens
 
-| Экран | Что делает |
+| Screen | What it does |
 |---|---|
-| Вход / регистрация | Форма с валидацией, аккаунты и токен в зашифрованном хранилище |
-| Feed | Список ↔ сетка, Pull-to-Refresh, Hero-анимация фото |
-| Explore (REST) | `fakestoreapi.com`: загрузка → лента → ошибка с **Повторить**, поиск с debounce, офлайн-кеш |
-| Товар | Hero, карусель фото `PageView`, в избранное, в корзину |
-| Корзина | `CartBloc`, промокод, кэшбэк, оформление заказа |
-| Избранное | `FavoritesCubit`, бейдж на вкладке |
-| Orders | Уровень, промокоды, история заказов |
-| Профиль | Карточка уровня, тёмная тема, заметки, выход |
+| Login / Sign up | Validated forms; accounts and session token stored in encrypted storage |
+| Feed | List ↔ grid toggle, Pull-to-Refresh, Hero animation |
+| Explore (REST) | `fakestoreapi.com`: Loading → Success → Error with **Retry**, debounced search, offline cache |
+| Product | Hero animation, `PageView` photo carousel, add to favorites / cart |
+| Cart | `CartBloc`, promo code, cashback, checkout |
+| Favorites | `FavoritesCubit`, live badge on the tab |
+| Orders | Loyalty tier, promo codes, order history |
+| Profile | Tier card, dark mode, notes, log out |
 
-## Архитектура
+## Architecture
 
 ```
 lib/
-├── main.dart        # чтение диска и сессии ДО runApp, MultiProvider + MultiBlocProvider
+├── main.dart        # loads disk data and session BEFORE runApp, MultiProvider + MultiBlocProvider
 ├── models/          # Product, Order, LoyaltyTier, PromoCode, CheckoutQuote, AppUser, NoteItem
 ├── providers/       # ThemeProvider (ChangeNotifier)
-├── blocs/           # auth/, cart/, favorites/, loyalty/ (BLoC и Cubit)
-├── services/        # HTTP API, SharedPreferences, secure storage, авторизация, deep links
-├── screens/         # экраны
-├── widgets/         # переиспользуемые виджеты
-├── theme/           # светлая и тёмная тема
-└── utils/           # Money — формат цен в тенге
+├── blocs/           # auth/, cart/, favorites/, loyalty/ (BLoC and Cubit)
+├── services/        # HTTP API, SharedPreferences, secure storage, auth, deep links
+├── screens/         # app screens
+├── widgets/         # reusable widgets
+├── theme/           # light and dark themes
+└── utils/           # Money — tenge price formatting
 ```
 
-## Где что в коде (для защиты)
+## Where to Find Things in the Code
 
-| Требование | Файл |
+| Requirement | File |
 |---|---|
-| `emit` с новым списком | `blocs/cart/cart_bloc.dart`, `blocs/loyalty/loyalty_cubit.dart` |
+| `emit` with a new list | `blocs/cart/cart_bloc.dart`, `blocs/loyalty/loyalty_cubit.dart` |
 | `notifyListeners()` | `providers/theme_provider.dart` |
-| `watch` в build / `read` в нажатиях | `screens/root_screen.dart` (бейдж), `widgets/add_to_cart_button.dart` |
+| `watch` in build / `read` in callbacks | `screens/root_screen.dart` (badge), `widgets/add_to_cart_button.dart` |
 | `(json['price'] as num).toDouble()` | `models/product.dart` → `Product.fromJson` |
 | `try/catch`, `SocketException`, Retry | `services/product_api_service.dart`, `screens/explore_screen.dart` |
-| Тема и данные до `runApp()` | `main.dart` |
-| Кеш на диск через `jsonEncode` | `services/storage_service.dart` |
-| Токен в Keychain / KeyStore | `services/secure_storage_service.dart` |
+| Theme and data loaded before `runApp()` | `main.dart` |
+| Disk cache via `jsonEncode` | `services/storage_service.dart` |
+| Token in Keychain / KeyStore | `services/secure_storage_service.dart` |
 
-## Зависимости
+## Dependencies
 
-| Пакет | Зачем |
+| Package | Purpose |
 |---|---|
-| provider | ThemeProvider, внедрение сервисов |
-| flutter_bloc, equatable | BLoC/Cubit и сравнение состояний |
-| http | запросы к REST API |
-| shared_preferences | тема, корзина, избранное, заказы (JSON) |
-| flutter_secure_storage | токен сессии и аккаунты в зашифрованном виде |
+| provider | ThemeProvider, dependency injection |
+| flutter_bloc, equatable | BLoC/Cubit and state comparison |
+| http | REST API requests |
+| shared_preferences | theme, cart, favorites, orders (JSON) |
+| flutter_secure_storage | encrypted session token and accounts |
 | app_links | deep links `narxoz://store/...` |
-| flutter_native_splash, flutter_launcher_icons, flutter_lints (dev) | splash, иконка, анализатор |
+| flutter_native_splash, flutter_launcher_icons, flutter_lints (dev) | splash screen, app icon, linter |
 
-## Бонусы
+## Bonus Features
 
-- `flutter_secure_storage`: токен и аккаунты в Keychain / KeyStore
+- `flutter_secure_storage`: token and accounts in Keychain / KeyStore
 - Deep links: `narxoz://store/product/{id}`, `narxoz://store/promo/{code}`
-- Поиск с debounce 400 мс (Explore)
-- Своя иконка и splash
+- Real-time search with 400 ms debounce (Explore)
+- Custom app icon and splash screen
 
-Проверка deep link на Android:
+Test a deep link on Android:
 
 ```bash
 adb shell am start -a android.intent.action.VIEW -d "narxoz://store/product/1"
 ```
 
-## Запуск
+## Getting Started
 
 ```bash
 flutter pub get
@@ -107,13 +108,13 @@ flutter test
 flutter build apk --release   # APK: build/app/outputs/flutter-apk/app-release.apk
 ```
 
-Демо-вход: `student@narxoz.kz` / `123456` (или зарегистрируйте свой аккаунт).
+Demo account: `student@narxoz.kz` / `123456` (or sign up with your own).
 
-## Демо (3 минуты)
+## Demo (3 minutes)
 
-1. Вход → Feed: список ↔ сетка, Pull-to-Refresh.
-2. Товар (Hero + карусель) → В корзину → бейдж корзины обновился сразу.
-3. Explore: загрузка → лента; включить авиарежим → кнопка ⟳ вверху → экран ошибки; выключить → Повторить → лента.
-4. Корзина: промокод `NARXOZ10`, «Списать кэшбэк» → оформить → заказ во вкладке Orders, уровень вырос.
-5. Профиль → тёмная тема.
-6. Полностью закрыть приложение и открыть снова: вход, тема, корзина, избранное и заказы на месте.
+1. Log in → Feed: switch list ↔ grid, Pull-to-Refresh.
+2. Product (Hero + carousel) → Add to cart → the cart badge updates instantly.
+3. Explore: products load; turn on airplane mode → tap ⟳ → error screen; turn it off → Retry → products.
+4. Cart: apply `NARXOZ10`, use cashback → checkout → the order appears in Orders, tier progress grows.
+5. Profile → dark mode.
+6. Fully close the app and reopen it: login, theme, cart, favorites and orders are restored.
