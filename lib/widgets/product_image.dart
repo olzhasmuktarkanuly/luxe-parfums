@@ -37,10 +37,24 @@ class ProductImage extends StatelessWidget {
 
   /// Адрес фото для товара.
   static String photoUrlFor(Product product, {String? url}) {
+    // Явно переданный адрес (страница карусели) важнее фото по умолчанию.
+    if (url != null && url.isNotEmpty) return url;
     final seed = seedPhotos[product.id];
     if (seed != null) return seed;
     final source = url ?? product.imageUrl;
     return source.isNotEmpty ? source : _sparePhotos[_spareIndex(product)];
+  }
+
+  /// Галерея для карусели PageView: фото товара + ещё 2 фото флаконов.
+  static List<String> galleryFor(Product product) {
+    final main = photoUrlFor(product);
+    final others = seedPhotos.values.where((u) => u != main).toList();
+    final start = _spareIndex(product);
+    return [
+      main,
+      others[start % others.length],
+      others[(start + 3) % others.length],
+    ];
   }
 
   /// Нарисованный флакон для офлайна.

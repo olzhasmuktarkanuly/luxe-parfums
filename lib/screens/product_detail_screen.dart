@@ -27,7 +27,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
   late final List<String> _images =
       (widget.images == null || widget.images!.isEmpty)
-          ? [widget.product.imageUrl]
+          ? ProductImage.galleryFor(widget.product)
           : widget.images!;
 
   @override
